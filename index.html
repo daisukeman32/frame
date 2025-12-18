@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frame - Video to Images</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <button id="theme-toggle" class="theme-toggle" title="ダークモード切替"></button>
+            <h1>Frame</h1>
+            <p class="subtitle">Video to Images</p>
+        </header>
+
+        <main>
+            <!-- ステップ1: 動画アップロード -->
+            <section id="step-upload" class="step active">
+                <h2>1. 動画をアップロード</h2>
+                <div class="upload-area" id="upload-area">
+                    <p>ここにドラッグ&ドロップ</p>
+                    <p class="or">または</p>
+                    <label class="file-select-btn">
+                        ファイルを選択
+                        <input type="file" id="video-input" accept="video/*" hidden>
+                    </label>
+                    <p class="file-info">対応形式: MP4, WebM, MOV など</p>
+                </div>
+            </section>
+
+            <!-- ステップ2: 範囲設定 -->
+            <section id="step-range" class="step">
+                <h2>2. 切り取り範囲を設定</h2>
+                <div class="range-selector">
+                    <div class="video-container">
+                        <video id="preview-video"></video>
+                    </div>
+                    <div class="video-info-bar">
+                        <span id="file-name">-</span>
+                        <span id="video-duration">0:00</span>
+                    </div>
+
+                    <div class="range-controls">
+                        <div class="range-slider-container">
+                            <div class="range-track" id="range-track">
+                                <div class="range-selected" id="range-selected"></div>
+                                <div class="range-handle start" id="handle-start"></div>
+                                <div class="range-handle end" id="handle-end"></div>
+                            </div>
+                        </div>
+                        <div class="range-times">
+                            <div class="range-time">
+                                <label>開始</label>
+                                <span id="start-time-display">0:00.0</span>
+                            </div>
+                            <div class="range-time">
+                                <label>終了</label>
+                                <span id="end-time-display">0:00.0</span>
+                            </div>
+                            <div class="range-time">
+                                <label>長さ</label>
+                                <span id="duration-display">0:00.0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button id="btn-back-upload" class="btn secondary">戻る</button>
+                        <button id="btn-next-settings" class="btn primary">設定へ進む</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ステップ3: 出力設定 -->
+            <section id="step-settings" class="step">
+                <h2>3. 出力設定</h2>
+                <div class="settings-form">
+                    <div class="setting-group">
+                        <label for="frame-count">分割枚数</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="frame-count" value="50" min="10" max="200">
+                            <span class="unit">枚</span>
+                        </div>
+                        <p class="hint">10〜200枚（推奨: 50枚）</p>
+                    </div>
+
+                    <div class="setting-group">
+                        <label>出力サイズ</label>
+                        <div class="size-options">
+                            <label class="radio-option">
+                                <input type="radio" name="size-mode" value="original" checked>
+                                <span>オリジナルサイズ</span>
+                            </label>
+                            <label class="radio-option">
+                                <input type="radio" name="size-mode" value="custom">
+                                <span>カスタムサイズ</span>
+                            </label>
+                        </div>
+                        <div id="custom-size" class="custom-size hidden">
+                            <div class="size-inputs">
+                                <input type="number" id="output-width" placeholder="幅" min="100" max="4000">
+                                <span>×</span>
+                                <input type="number" id="output-height" placeholder="高さ" min="100" max="4000">
+                                <span>px</span>
+                            </div>
+                            <label class="checkbox-option">
+                                <input type="checkbox" id="keep-aspect" checked>
+                                <span>アスペクト比を維持</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="setting-group">
+                        <label for="jpeg-quality">JPEG品質</label>
+                        <div class="quality-slider">
+                            <input type="range" id="jpeg-quality" min="1" max="100" value="95">
+                            <span id="quality-value">95</span>%
+                        </div>
+                        <p class="hint">高画質: 90〜100 / 標準: 70〜89</p>
+                    </div>
+
+                    <div class="button-group">
+                        <button id="btn-back-range" class="btn secondary">戻る</button>
+                        <button id="btn-start-convert" class="btn primary">変換開始</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ステップ4: 処理中 -->
+            <section id="step-processing" class="step">
+                <h2>4. 変換中...</h2>
+                <div class="processing-status">
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                        <p class="progress-text"><span id="progress-percent">0</span>%</p>
+                    </div>
+                    <p id="status-message">フレームを抽出中...</p>
+                </div>
+            </section>
+
+            <!-- ステップ5: 完了 -->
+            <section id="step-complete" class="step">
+                <h2>5. 完了!</h2>
+                <div class="complete-content">
+                    <p class="complete-message"><span id="output-count">0</span>枚の画像を生成しました</p>
+                    <div class="preview-grid" id="preview-grid"></div>
+                    <div class="button-group">
+                        <button id="btn-download" class="btn primary large">ZIPでダウンロード</button>
+                        <button id="btn-restart" class="btn secondary">別の動画を変換</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>ブラウザ内で処理されるため、動画はサーバーに送信されません</p>
+        </footer>
+    </div>
+
+    <!-- JSZip -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
