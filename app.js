@@ -1,7 +1,9 @@
 // テーマ切替
 const themeToggle = document.getElementById('theme-toggle');
 const savedTheme = localStorage.getItem('theme');
-if (savedTheme === 'dark') document.body.classList.add('dark');
+if (savedTheme === 'dark') {
+    document.body.classList.add('dark');
+}
 
 themeToggle.addEventListener('click', () => {
     document.body.classList.toggle('dark');
@@ -289,6 +291,10 @@ async function extractFrames() {
         extractedImages = [];
         const interval = duration / frameCount;
 
+        // タイムスタンプ生成
+        const now = new Date();
+        const timestamp = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(2, '0')}${String(now.getDate()).padStart(2, '0')}_${String(now.getHours()).padStart(2, '0')}${String(now.getMinutes()).padStart(2, '0')}${String(now.getSeconds()).padStart(2, '0')}`;
+
         updateProgress(0, 'フレームを抽出中...');
 
         for (let i = 0; i < frameCount; i++) {
@@ -307,7 +313,7 @@ async function extractFrames() {
 
             const arrayBuffer = await blob.arrayBuffer();
             extractedImages.push({
-                name: `frame_${String(i + 1).padStart(4, '0')}.jpg`,
+                name: `frame_${timestamp}_${String(i + 1).padStart(4, '0')}.jpg`,
                 data: new Uint8Array(arrayBuffer)
             });
 

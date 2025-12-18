@@ -9,7 +9,13 @@
 <body>
     <div class="container">
         <header>
-            <button id="theme-toggle" class="theme-toggle" title="ダークモード切替"></button>
+            <div class="theme-switch">
+                <span class="theme-label" data-theme="light">Day</span>
+                <button id="theme-toggle" class="toggle-track">
+                    <span class="toggle-thumb"></span>
+                </button>
+                <span class="theme-label" data-theme="dark">Dark</span>
+            </div>
             <h1>Frame</h1>
             <p class="subtitle">Video to Images</p>
         </header>
